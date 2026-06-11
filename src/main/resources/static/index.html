@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Application Tracker</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2ff; }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+        }
+        .header .logo { font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.5);
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .logout-btn:hover { background: white; color: #764ba2; }
+
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+
+        /* Stats */
+        .stats-bar { display: flex; gap: 15px; margin-bottom: 25px; }
+        .stat-card {
+            flex: 1; padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card .number { font-size: 36px; font-weight: bold; }
+        .stat-card .label { font-size: 13px; opacity: 0.9; margin-top: 5px; }
+        .stat-card.applied { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-card.interview { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-card.offered { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .stat-card.rejected { background: linear-gradient(135deg, #fa709a, #fee140); }
+
+        /* Form */
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        .form-card h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+        }
+        .form-row { display: flex; gap: 15px; }
+        .form-group { margin-bottom: 15px; flex: 1; }
+        .form-group label {
+            display: block; margin-bottom: 6px;
+            color: #666; font-size: 13px; font-weight: 600;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 11px 15px;
+            border: 2px solid #eee;
+            border-radius: 10px; font-size: 14px;
+            transition: border 0.3s;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #667eea;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; border: none;
+            width: 100%; padding: 13px;
+            border-radius: 10px; font-size: 15px;
+            font-weight: bold; cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        /* Table */
+        .jobs-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .jobs-card h2 {
+            margin-bottom: 20px;
+            color: #333; font-size: 20px;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+        }
+        .filter-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-btn {
+            padding: 8px 18px; border: 2px solid #eee;
+            border-radius: 25px; cursor: pointer;
+            font-weight: 600; background: white;
+            color: #666; transition: all 0.3s;
+        }
+        .filter-btn:hover { border-color: #667eea; color: #667eea; }
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white; border-color: transparent;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f8f9ff;
+            color: #667eea; padding: 14px 12px;
+            text-align: left; font-size: 13px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid #eef2ff;
+        }
+        td { padding: 14px 12px; border-bottom: 1px solid #f0f0f0; color: #444; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8f9ff; }
+
+        .status {
+            padding: 5px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: bold;
+        }
+        .APPLIED { background: #e3f2fd; color: #1976d2; }
+        .INTERVIEW { background: #fce4ec; color: #c2185b; }
+        .OFFERED { background: #e8f5e9; color: #388e3c; }
+        .REJECTED { background: #fff3e0; color: #f57c00; }
+
+        .btn-delete {
+            background: #fff0f0; color: #e74c3c;
+            border: none; padding: 7px 14px;
+            border-radius: 8px; cursor: pointer;
+            font-weight: bold; font-size: 12px;
+            transition: all 0.2s;
+        }
+        .btn-delete:hover { background: #e74c3c; color: white; }
+
+        .empty-msg {
+            text-align: center; padding: 40px;
+            color: #bbb; font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">🎯 Job Application Tracker</div>
+    <button class="logout-btn" onclick="logout()">👋 Logout</button>
+</div>
+
+<div class="container">
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-card applied">
+            <div class="number" id="totalApplied">0</div>
+            <div class="label">📨 Applied</div>
+        </div>
+        <div class="stat-card interview">
+            <div class="number" id="totalInterview">0</div>
+            <div class="label">🎤 Interview</div>
+        </div>
+        <div class="stat-card offered">
+            <div class="number" id="totalOffered">0</div>
+            <div class="label">🎉 Offered</div>
+        </div>
+        <div class="stat-card rejected">
+            <div class="number" id="totalRejected">0</div>
+            <div class="label">❌ Rejected</div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+        <h2>➕ Add New Application</h2>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Company Name</label>
+                <input type="text" id="companyName" placeholder="e.g. Google, TCS, Infosys">
+            </div>
+            <div class="form-group">
+                <label>Job Title</label>
+                <input type="text" id="jobTitle" placeholder="e.g. Java Developer">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Status</label>
+                <select id="status">
+                    <option value="APPLIED">Applied</option>
+                    <option value="INTERVIEW">Interview</option>
+                    <option value="OFFERED">Offered</option>
+                    <option value="REJECTED">Rejected</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Applied Date</label>
+                <input type="date" id="appliedDate">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Notes</label>
+            <textarea id="notes" rows="2" placeholder="Any notes..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="addJob()">🚀 Add Application</button>
+    </div>
+
+    <!-- Table -->
+    <div class="jobs-card">
+        <h2>📋 My Applications</h2>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterJobs('ALL', this)">All</button>
+            <button class="filter-btn" onclick="filterJobs('APPLIED', this)">📨 Applied</button>
+            <button class="filter-btn" onclick="filterJobs('INTERVIEW', this)">🎤 Interview</button>
+            <button class="filter-btn" onclick="filterJobs('OFFERED', this)">🎉 Offered</button>
+            <button class="filter-btn" onclick="filterJobs('REJECTED', this)">❌ Rejected</button>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Company</th>
+                <th>Job Title</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Notes</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="jobsTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080/api/jobs';
+    const token = localStorage.getItem('token');
+
+    if (!token) window.location.href = '/login.html';
+
+    window.onload = () => loadJobs();
+
+    function getHeaders() {
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+        };
+    }
+
+    function loadJobs() {
+        fetch(API, { headers: getHeaders() })
+            .then(res => {
+                if (res.status === 403) window.location.href = '/login.html';
+                return res.json();
+            })
+            .then(jobs => {
+                displayJobs(jobs);
+                updateStats(jobs);
+            });
+    }
+
+    function updateStats(jobs) {
+        document.getElementById('totalApplied').textContent = jobs.filter(j => j.status === 'APPLIED').length;
+        document.getElementById('totalInterview').textContent = jobs.filter(j => j.status === 'INTERVIEW').length;
+        document.getElementById('totalOffered').textContent = jobs.filter(j => j.status === 'OFFERED').length;
+        document.getElementById('totalRejected').textContent = jobs.filter(j => j.status === 'REJECTED').length;
+    }
+
+    function displayJobs(jobs) {
+        const tbody = document.getElementById('jobsTable');
+        tbody.innerHTML = '';
+        if (jobs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6"><div class="empty-msg">📭 No applications yet. Add one above!</div></td></tr>';
+            return;
+        }
+        jobs.forEach(job => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${job.companyName}</strong></td>
+                    <td>${job.jobTitle}</td>
+                    <td><span class="status ${job.status}">${job.status}</span></td>
+                    <td>${job.appliedDate || '-'}</td>
+                    <td>${job.notes || '-'}</td>
+                    <td><button class="btn-delete" onclick="deleteJob(${job.id})">🗑 Delete</button></td>
+                </tr>`;
+        });
+    }
+
+    function addJob() {
+        const job = {
+            companyName: document.getElementById('companyName').value,
+            jobTitle: document.getElementById('jobTitle').value,
+            status: document.getElementById('status').value,
+            appliedDate: document.getElementById('appliedDate').value,
+            notes: document.getElementById('notes').value
+        };
+        if (!job.companyName || !job.jobTitle) {
+            alert('Please fill Company Name and Job Title!');
+            return;
+        }
+        fetch(API, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(job)
+        }).then(() => { loadJobs(); clearForm(); });
+    }
+
+    function deleteJob(id) {
+        if (confirm('Delete this application?')) {
+            fetch(`${API}/${id}`, { method: 'DELETE', headers: getHeaders() })
+                .then(() => loadJobs());
+        }
+    }
+
+    function filterJobs(status, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (status === 'ALL') {
+            loadJobs();
+        } else {
+            fetch(`${API}/status/${status}`, { headers: getHeaders() })
+                .then(res => res.json())
+                .then(jobs => { displayJobs(jobs); updateStats(jobs); });
+        }
+    }
+
+    function clearForm() {
+        ['companyName','jobTitle','notes','appliedDate'].forEach(id => document.getElementById(id).value = '');
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        window.location.href = '/login.html';
+    }
+</script>
+</body>
+</html>
